@@ -19,47 +19,34 @@ def criar_sessao_http():
 
     return sessao
 
-
-def buscar_eventos_flr(data_inicio, data_fim):
-    url = "https://ccmc.gsfc.nasa.gov/DONKI-API/get/FLR"
-
+def consultar_api(url, data_inicio, data_fim):
     params = {
-        "startDate": data_inicio,
-        "endDate": data_fim
+            "startDate": data_inicio,
+            "endDate": data_fim
     }
-
+    
     with criar_sessao_http() as sessao:
         resposta = sessao.get(url, params=params, timeout=10)
         resposta.raise_for_status()
         return resposta.json()
+
+
+def buscar_eventos_flr(data_inicio, data_fim):
+    url = "https://ccmc.gsfc.nasa.gov/DONKI-API/get/FLR"
+
+    return consultar_api(url, data_inicio , data_fim) 
 
 
 def buscar_eventos_cme(data_inicio, data_fim):
     url = "https://ccmc.gsfc.nasa.gov/DONKI-API/get/CME"
 
-    params = {
-        "startDate": data_inicio,
-        "endDate": data_fim
-    }
-
-    with criar_sessao_http() as sessao:
-        resposta = sessao.get(url, params=params, timeout=10)
-        resposta.raise_for_status()
-        return resposta.json()
+    return consultar_api(url, data_inicio , data_fim) 
 
 
 def buscar_eventos_gst(data_inicio, data_fim):
     url = "https://ccmc.gsfc.nasa.gov/DONKI-API/get/GST"
 
-    params = {
-        "startDate": data_inicio,
-        "endDate": data_fim
-    }
-
-    with criar_sessao_http() as sessao:
-        resposta = sessao.get(url, params=params, timeout=10)
-        resposta.raise_for_status()
-        return resposta.json()
+    return consultar_api(url, data_inicio , data_fim) 
 
 
 if __name__ == "__main__":
