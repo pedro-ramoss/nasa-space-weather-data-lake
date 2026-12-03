@@ -26,7 +26,7 @@ def transformar(storage):
                 velocidades = [a['speed'] for a in analises if a.get('isMostAccurate') and isinstance(a.get('speed'), (int, float))]
                 indices = [a['kpIndex'] for a in evento.get('allKpIndex') or [] if isinstance(a.get('kpIndex'), (int, float))]
                 registros.append((fonte, evento[id_campo], evento[tempo_campo], evento.get('classType'), nome[:-5], json.dumps(evento, sort_keys=True), float(max(velocidades)) if velocidades else None, float(max(indices)) if indices else None))
-        df = spark.createDataFrame(registros, schema).withColumn('data_evento', F.try_to_timestamp('data_evento'))
+        df = spark.createDataFrame(registros, schema).withColumn('data_evento', F.try_to_timestamp('data_evento', F.lit("yyyy-MM-dd'T'HH:mm[:ss][.SSS]X")))
         invalidos = df.filter(F.col('data_evento').isNull())
         rejeitados.extend({'evento': json.loads(r.json_original)} for r in invalidos.select('json_original').collect())
         ordem = Window.partitionBy('fonte', 'evento_id').orderBy(F.desc('data_coleta'), F.desc('json_original'))
