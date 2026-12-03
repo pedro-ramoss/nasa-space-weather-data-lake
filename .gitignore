@@ -224,3 +224,11 @@ __marimo__/
 __pycache__/
 *.pyc
 .env
+dados/
+build/
+dashboard.html
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+.env.*

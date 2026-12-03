@@ -1,0 +1,13 @@
+# Configuração AWS
+
+Antes de criar recursos, confira o plano da conta, créditos, orçamento e preços atuais na região us-east-1. S3 cobra armazenamento e operações; Athena cobra dados examinados; Lambda, EventBridge e CloudWatch podem gerar cobranças. Não há garantia de custo zero. Não habilite crawlers ou jobs Glue pagos sem avaliar o preço. O Spark é local nesta versão.
+
+1. Crie um bucket privado na região us-east-1, com bloqueio de acesso público e SSE-S3. Use nome globalmente único. Não habilite versionamento sem avaliar retenção e custo.
+2. Configure o perfil AWS CLI e autentique-se. Confirme `aws sts get-caller-identity --profile nasa-dev`. Não publique credenciais.
+3. Conceda ao operador ListBucket no bucket e GetObject/PutObject nos prefixos bronze, estado, silver, gold e qualidade. Permita operações Glue/Athena apenas conforme necessário para criar catálogo e consultar; configure também acesso ao prefixo de resultados Athena. Não use acesso administrativo permanente.
+4. Execute a ingestão de dois dias conforme README. Confirme seis objetos Bronze e três checkpoints se todas as fontes tiverem sucesso. Execute transformação e confira Parquet.
+5. No Athena, configure um workgroup com limite de bytes examinados e saída `s3://SEU_BUCKET/athena-results/`. Substitua SEU_BUCKET em sql/tabelas.sql e execute cada comando separadamente. As tabelas são registradas no Glue Data Catalog sem crawler. Execute sql/consultas.sql individualmente.
+6. Opcional: empacote Lambda com `bash scripts/empacotar_lambda.sh` em Python 3.12. Crie função Python 3.12, handler `src.pipeline.lambda_handler`, variáveis NASA_BUCKET e NASA_INICIO (mesma data inicial da carga), timeout 120 segundos e concorrência reservada 1. A role precisa de ListBucket/GetObject/PutObject para bronze e estado e permissões de logs CloudWatch. Faça primeiro um teste manual com histórico já carregado e período curto. A função coleta até ontem UTC; não use para backfill longo.
+7. Opcional: configure EventBridge Scheduler diário em UTC, com role autorizada a invocar a função, após teste manual. Configure retenção de logs curta e alarme de erros apenas após avaliar custos. A Lambda atualiza Bronze; a transformação e o dashboard continuam sendo executados localmente. Não é uma orquestração cloud integral.
+8. Terraform em infra/ é alternativa à criação manual do bucket, não execute sobre bucket existente sem importar o recurso. `terraform init`, `terraform plan -var='bucket=SEU_BUCKET'`; revise antes de aplicar. Não execute apply sem autorização. Não publique state. O módulo cobre apenas S3.
+9. Ao encerrar, desative agendamentos, remova recursos não utilizados e revise custos. Não apague dados necessários para evidências.
