@@ -28,3 +28,11 @@ def test_falha_gravacao(tmp_path):
     storage = Falha(tmp_path)
     assert executar_incremental(storage, '2026-01-01', '2026-01-01', {'FLR': lambda *_: []})['falhas'] == 1
     assert not storage.listar('estado/')
+
+
+def test_resposta_invalida(tmp_path):
+    storage = Local(tmp_path)
+    resumo = executar_incremental(storage, '2026-01-01', '2026-01-01', {'FLR': lambda *_: {'erro': 'x'}, 'GST': lambda *_: []})
+    assert resumo['falhas'] == 1
+    assert resumo['sucessos'] == 1
+    assert ler_json(storage, 'estado/GST.json')['ultima_data'] == '2026-01-01'

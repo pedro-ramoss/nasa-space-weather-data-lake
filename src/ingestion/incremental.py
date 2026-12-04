@@ -46,7 +46,7 @@ def executar_incremental(storage, inicio, fim, coletores=None, lookback=2):
                 resumo['sucessos'] += 1
                 resumo['eventos'] += len(eventos)
                 logging.info('fonte=%s data=%s eventos=%s', fonte, dia, len(eventos))
-            except (requests.RequestException, OSError) as exc:
+            except (requests.RequestException, OSError, ValueError) as exc:
                 logging.error('fonte=%s data=%s erro=%s', fonte, dia, type(exc).__name__)
                 resumo['falhas'] += 1
                 break

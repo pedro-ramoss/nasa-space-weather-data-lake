@@ -47,6 +47,8 @@ class S3:
             return self.cliente.get_object(Bucket=self.bucket, Key=chave)['Body'].read()
         except self.cliente.exceptions.NoSuchKey as exc:
             raise FileNotFoundError(chave) from exc
+        except (ClientError, BotoCoreError) as exc:
+            raise OSError(f'Falha S3: {chave}') from exc
 
     def listar(self, prefixo):
         paginas = self.cliente.get_paginator('list_objects_v2').paginate(Bucket=self.bucket, Prefix=prefixo)

@@ -1,5 +1,6 @@
 set -eu
 cd "$(dirname "$0")/.."
+rm -rf build
 mkdir -p build/lambda
 python -m pip install 'requests>=2.32,<3' -t build/lambda
 cp -r src build/lambda/
